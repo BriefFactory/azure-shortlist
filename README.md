@@ -12,7 +12,7 @@ Shortlist is a job tracker. Add a company and role, move the application to Inte
 | How do you distinguish a DNS problem from a database outage? | An incorrect address reproduced the error. Restoring the private mapping returned the API to HTTP 200.   |
 | What happens when Kubernetes loses a pod?                    | A replacement became ready. In a separate CPU test, AKS increased the replica count from three to six.   |
 
-The private network lab checks the path to SQL. It never stores job applications. These projects were developed with AI assistance.
+The private network lab checks the path to SQL. It never stores job applications.
 
 [Interactive walkthrough](Learn.html) | [Delivery run](evidence/pipeline.log) | [Rollback](evidence/rollback.log) | [Network test](evidence/network.log) | [AKS results](evidence/aks.log)
 
