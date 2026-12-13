@@ -1,0 +1,18 @@
+Post-job: Checkout Brief Factory Azure Projects@main to s completed succeeded None
+Checkout Brief Factory Azure Projects@main to s completed succeeded None
+Job completed succeeded None
+Test health, readiness and error handling completed succeeded None
+Initialize job completed succeeded None
+Build Linux image completed succeeded None
+Checkpoint completed succeeded None
+Deploy candidate and promote after smoke test completed succeeded None
+Checkpoint.Authorization completed succeeded None
+__default completed succeeded None
+Finalize Job completed succeeded None
+Job completed succeeded None
+{
+  "build": "20261213.2",
+  "result": "succeeded",
+  "status": "completed"
+}
+{"version": "2", "instance": "shortlist--0000002-6cfdd47954-jtxvv", "ready": true}

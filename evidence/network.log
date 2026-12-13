@@ -1,0 +1,30 @@
+Public SQL access = Disabled
+
+name    private    public
+----    -------    ------
+private 10.46.2.10 
+private 10.46.1.10 
+
+/health HTTP 200 ok
+/ HTTP 200 Private SQL network check passed
+Enable succeeded: 
+[stdout]
+10.46.3.4       STREAM example-sql.privatelink.database.windows.net
+Private SQL network check passed HTTP 200
+192.0.2.1       STREAM example-sql.database.windows.net
+Dependency unavailable HTTP 503
+Dec 13 19:29:09 api python3[1598]: ValueError unexpected DNS answer
+10.46.3.4       STREAM example-sql.privatelink.database.windows.net
+Private SQL network check passed HTTP 200
+
+[stderr]
+
+Public SQL access = Disabled
+
+name    private    public
+----    -------    ------
+private 10.46.2.10 
+private 10.46.1.10 
+
+/health HTTP 200 ok
+/ HTTP 200 Private SQL network check passed

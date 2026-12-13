@@ -1,0 +1,31 @@
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include: [app/*]
+parameters:
+  - name: deploy
+    type: boolean
+    default: false
+  - name: prefix
+    type: string
+    default: shortlist
+pool:
+  name: Default
+  demands:
+    - Agent.Name -equals ShortlistLab
+steps:
+  - checkout: self
+    persistCredentials: false
+  - bash: python3 scripts/check-prose.py
+    displayName: Check product copy and documentation
+  - bash: python3 -m unittest discover -s app -v
+    displayName: Test health, readiness and error handling
+  - bash: docker build --platform linux/amd64 -t shortlist:$(Build.BuildId) app
+    displayName: Build Linux image
+  - ${{ if eq(parameters.deploy, true) }}:
+      - bash: bash scripts/release.sh
+        displayName: Deploy candidate and promote after smoke test
+        env:
+          TF_VAR_prefix: ${{ parameters.prefix }}
+          TAG: $(Build.BuildId)

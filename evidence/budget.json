@@ -1,0 +1,8 @@
+{
+  "alerts": [
+    "actual80",
+    "actual100"
+  ],
+  "amount": 5.0,
+  "period": "Monthly"
+}

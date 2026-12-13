@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Shortlist | Azure lab notebook</title>
+  <style>
+    body {
+      margin: auto;
+      max-width: 990px;
+      background: #f5f5ef;
+      color: #15372f;
+      font: 17px/1.6 system-ui;
+      padding: 4vw;
+    }
+    h1,
+    h2 {
+      font: normal clamp(34px, 5vw, 58px)/1.05 Georgia;
+      margin: 0.55em 0;
+    }
+    h2 {
+      font-size: 34px;
+    }
+    button {
+      font: inherit;
+      border-radius: 9px;
+      padding: 9px 16px;
+      background: white;
+      color: inherit;
+      border: 1px solid #bbcbc0;
+      cursor: pointer;
+      margin: 3px;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: #154e42;
+      color: white;
+    }
+    section {
+      margin: 25px 0;
+      background: white;
+      border-radius: 20px;
+      padding: 3vw;
+    }
+    a {
+      color: #146257;
+    }
+    small {
+      letter-spacing: 2px;
+      font-weight: bold;
+    }
+    details {
+      padding: 18px 0;
+      border-top: 1px solid #bbcbc0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    #flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 24px 0;
+    }
+    #flow b {
+      border-radius: 8px;
+      background: #e1eddf;
+      padding: 10px 14px;
+    }
+    #flow b.fail {
+      background: #ffe1ce;
+      color: #913d13;
+    }
+    #result {
+      background: #eff4f8;
+      padding: 18px;
+      border-left: 4px solid #347389;
+    }
+    p {
+      max-width: 74ch;
+    }
+  </style>
+  <small>SHORTLIST / AZURE LAB NOTEBOOK</small>
+  <h1>What happens when it breaks?</h1>
+  <p>
+    Pick a project, follow the arrows, then try a failure. This walkthrough runs
+    offline. The controls simulate the lab and never change your Azure account.
+  </p>
+  <nav></nav>
+  <section>
+    <h2></h2>
+    <p id="intro"></p>
+    <div id="flow"></div>
+    <div id="actions"></div>
+    <p id="result" aria-live="polite"></p>
+    <details>
+      <summary>How would I explain this in an interview?</summary>
+      <p id="answer"></p>
+    </details>
+    <details>
+      <summary>Try a troubleshooting question</summary>
+      <p id="quiz"></p>
+      <details>
+        <summary>Check my reasoning</summary>
+        <p id="why"></p>
+      </details>
+    </details>
+    <a id="proof">Read the test log</a>
+  </section>
+  <script>
+    const labs = [
+      [
+        "01  Delivery",
+        "How a change reaches the app",
+        "Docker packs Python and the app into an image. Azure Pipelines runs tests and builds the image. The registry stores it. Container Apps runs a version called a revision.",
+        ["Code", "Pipeline", "Registry", "Container Apps", "Browser"],
+        [
+          [
+            "Healthy",
+            "The browser requests the homepage. HTTP 200 means the server returned it successfully.",
+            -1,
+          ],
+          [
+            "Bad release",
+            "The new revision gets 10% of traffic and the previous version keeps 90%. It returns HTTP 503 on the homepage, even though the process is running. A check of the actual page catches this failure.",
+            3,
+          ],
+          [
+            "Roll back",
+            "Send 100% of traffic back to the working revision. Check both the version and homepage. The bad revision can now be disabled.",
+            -1,
+          ],
+        ],
+        "We tested a bad release with a 90/10 traffic split and restored the working version. A separate pipeline run built version 2 and checked the page before switching traffic.",
+        "The build ran for zero seconds and said no agent was available. Which log should you check first?",
+        "Look at Azure Pipelines job scheduling. An agent is the computer that runs the build. Our first run never reached the Python tests. Registering a temporary Mac agent and authorizing the pool let the second run proceed.",
+        "rollback",
+      ],
+      [
+        "02  Networking",
+        "How the app finds a private database",
+        "The gateway sends a request to a web server. The web server asks a second server, the API, to check the database network path. DNS translates the SQL name into an IP address.",
+        ["Gateway", "Web", "API", "Private DNS", "SQL endpoint"],
+        [
+          [
+            "Healthy",
+            "The API expects a private address in 10.46.3.0/24 and opens a TCP connection to port 1433. This checks reachability. Checking SQL credentials requires a separate database login.",
+            -1,
+          ],
+          [
+            "Wrong DNS",
+            'The API expected 10.46.3.4. We temporarily mapped the database name to 192.0.2.1. The API logged "unexpected DNS answer" and returned HTTP 503 before opening a connection.',
+            3,
+          ],
+          [
+            "Restore",
+            "After we removed the override, DNS returned 10.46.3.4 again. The gateway and API checks both returned HTTP 200.",
+            -1,
+          ],
+        ],
+        "The web and API servers use private IPs. Security rules limit which subnet can contact each service. The database has a private endpoint and public access is disabled.",
+        "If the web health check is green but the full request fails, does that prove a firewall is blocking SQL?",
+        "No. Inspect the API logs, resolve the database name from the API server, and check the TCP connection separately. A timeout alone does not identify the cause.",
+        "network",
+      ],
+      [
+        "03  Kubernetes",
+        "How a service survives a failure",
+        "A pod is a running copy of the application. A Deployment keeps the requested number of pods running. A Service sends requests to ready pods. Prometheus collects measurements and Grafana displays them.",
+        ["Service", "Pod A", "Pod B", "Pod C"],
+        [
+          [
+            "Healthy",
+            "In the Azure test, the three pods answered 173 + 171 + 156 = 500 requests.",
+            -1,
+          ],
+          [
+            "Delete a pod",
+            "Two ready copies can still serve traffic. Kubernetes notices the missing copy and creates a replacement. Readiness checks decide when it can receive requests.",
+            2,
+          ],
+          [
+            "Increase load",
+            "CPU use rose to 205% of the requested amount. The target was 60%. The autoscaler increased the number of replicas from three to the configured maximum of six.",
+            -1,
+          ],
+        ],
+        "We deleted a running pod and confirmed its replacement. We also tested a CPU spike and saw six healthy replicas. All pods ran on one node, so this test covered pod failure only.",
+        "Why could the app still go down with six replicas?",
+        "The single node is a shared point of failure. A production design could distribute pods across multiple nodes and availability zones.",
+        "aks",
+      ],
+    ];
+    const $ = (s) => document.querySelector(s);
+    function btn(parent, label, fn) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = fn;
+      parent.append(b);
+    }
+    function select(i) {
+      let [name, title, intro, steps, states, answer, q, why, file] = labs[i];
+      document.querySelectorAll("details").forEach((x) => (x.open = false));
+      [...$("nav").children].forEach((b, j) =>
+        b.setAttribute("aria-pressed", i === j),
+      );
+      for (const [id, text] of Object.entries({
+        h2: title,
+        "#intro": intro,
+        "#answer": answer,
+        "#quiz": q,
+        "#why": why,
+      }))
+        $(id).textContent = text;
+      $("#proof").href = "evidence/" + file + ".log";
+      $("#actions").replaceChildren();
+      states.forEach(([label, explanation, bad], j) =>
+        btn($("#actions"), label, () => {
+          [...$("#actions").children].forEach((b, k) =>
+            b.setAttribute("aria-pressed", j === k),
+          );
+          $("#flow").replaceChildren();
+          steps.forEach((step, k) => {
+            if (k) $("#flow").append(i === 2 && k > 1 ? "+" : "→");
+            let b = document.createElement("b");
+            b.textContent = step;
+            if (k === bad) b.className = "fail";
+            $("#flow").append(b);
+          });
+          $("#result").textContent = explanation;
+        }),
+      );
+      $("#actions button").click();
+    }
+    labs.forEach(([name], i) => btn($("nav"), name, () => select(i)));
+    select(0);
+  </script>
+</html>

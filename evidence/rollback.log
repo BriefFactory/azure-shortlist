@@ -1,0 +1,19 @@
+{"version": "v1", "instance": "shortlist--rd339nz-5b65c58966-xqw8c", "ready": true} HTTP 200
+[
+  {
+    "revisionName": "shortlist--rd339nz",
+    "weight": 90
+  },
+  {
+    "revisionName": "shortlist--0000001",
+    "weight": 10
+  }
+]
+Simulated release failure HTTP 503
+[
+  {
+    "revisionName": "shortlist--rd339nz",
+    "weight": 100
+  }
+]
+{"version": "v1", "instance": "shortlist--rd339nz-5b65c58966-xqw8c", "ready": true} HTTP 200

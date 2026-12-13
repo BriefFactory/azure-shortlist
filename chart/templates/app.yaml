@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shortlist}
+spec:
+  replicas: 3
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector: {matchLabels: {app: shortlist}}
+  template:
+    metadata: {labels: {app: shortlist}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: app
+        image: {{ .Values.image | quote }}
+        env:
+        - {name: FAULT, value: {{ .Values.fault | quote }} }
+        - {name: RELEASE, value: {{ .Release.Revision | quote }} }
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, runAsNonRoot: true, runAsUser: 10001}
+        ports: [{containerPort: 8080}]
+        resources:
+          requests: {cpu: 30m, memory: 32Mi}
+          limits: {cpu: 250m, memory: 96Mi}
+        readinessProbe:
+          httpGet: {path: /ready, port: 8080}
+          periodSeconds: 2
+        livenessProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata: {name: shortlist}
+spec:
+  selector: {app: shortlist}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: targets}
+spec:
+  clusterIP: None
+  selector: {app: shortlist}
+  ports: [{port: 8080}]
+{{ if .Values.autoscale }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: shortlist}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: shortlist}
+  minReplicas: 3
+  maxReplicas: 6
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target: {type: Utilization, averageUtilization: 60}
+{{ end }}

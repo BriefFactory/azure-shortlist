@@ -1,0 +1,3 @@
+image: joblab:1
+fault: none
+autoscale: false

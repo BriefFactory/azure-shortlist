@@ -1,0 +1,55 @@
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/grafana-9567dcc57-92xgs       1/1     Running   0          92s
+pod/prometheus-6544f4d8c9-4ztnx   1/1     Running   0          92s
+pod/shortlist-5567b8dd74-hvqlx    1/1     Running   0          92s
+pod/shortlist-5567b8dd74-l4b4q    1/1     Running   0          92s
+pod/shortlist-5567b8dd74-tmhzw    1/1     Running   0          92s
+
+NAME                                            REFERENCE              TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/shortlist   Deployment/shortlist   cpu: <unknown>/60%   3         6         3          92s
+Traffic: Counter({'shortlist-5567b8dd74-hvqlx': 173, 'shortlist-5567b8dd74-tmhzw': 171, 'shortlist-5567b8dd74-l4b4q': 156})
+pod "shortlist-5567b8dd74-l4b4q" deleted from joblab namespace
+deployment "shortlist" successfully rolled out
+NAME                              READY   STATUS        RESTARTS   AGE
+pod/grafana-9567dcc57-92xgs       1/1     Running       0          106s
+pod/prometheus-6544f4d8c9-4ztnx   1/1     Running       0          106s
+pod/shortlist-5567b8dd74-4sx7c    1/1     Running       0          8s
+pod/shortlist-5567b8dd74-hvqlx    1/1     Running       0          106s
+pod/shortlist-5567b8dd74-l4b4q    1/1     Terminating   0          106s
+pod/shortlist-5567b8dd74-tmhzw    1/1     Running       0          106s
+
+NAME                                            REFERENCE              TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/shortlist   Deployment/shortlist   cpu: <unknown>/60%   3         6         3          106s
+http://grafana:3000/api/health b'{\n  "database": "ok",\n  "version": "12.3.1",\n  "commit": "3a1c80ca7ce612f309fdc99338dd3c5e486339be"\n}'
+http://prometheus:9090/api/v1/query?query=sum(up) b'{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797189542.171,"3"]}]}}'
+http://shortlist/health b'{"version": "1", "instance": "shortlist-5567b8dd74-4sx7c", "ready": true}'
+NAME                                            REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/shortlist   Deployment/shortlist   cpu: 38%/60%   3         6         3          2m19s
+
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/grafana-9567dcc57-92xgs       1/1     Running   0          2m19s
+pod/prometheus-6544f4d8c9-4ztnx   1/1     Running   0          2m19s
+pod/shortlist-5567b8dd74-4sx7c    1/1     Running   0          41s
+pod/shortlist-5567b8dd74-hvqlx    1/1     Running   0          2m19s
+pod/shortlist-5567b8dd74-tmhzw    1/1     Running   0          2m19s
+NAME                                            REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/shortlist   Deployment/shortlist   cpu: 38%/60%   3         6         3          2m55s
+
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/grafana-9567dcc57-92xgs       1/1     Running   0          2m55s
+pod/prometheus-6544f4d8c9-4ztnx   1/1     Running   0          2m55s
+pod/shortlist-5567b8dd74-4sx7c    1/1     Running   0          77s
+pod/shortlist-5567b8dd74-hvqlx    1/1     Running   0          2m55s
+pod/shortlist-5567b8dd74-tmhzw    1/1     Running   0          2m55s
+NAME                                            REFERENCE              TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/shortlist   Deployment/shortlist   cpu: 205%/60%   3         6         6          3m15s
+
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/grafana-9567dcc57-92xgs       1/1     Running   0          3m15s
+pod/prometheus-6544f4d8c9-4ztnx   1/1     Running   0          3m15s
+pod/shortlist-5567b8dd74-4sx7c    1/1     Running   0          97s
+pod/shortlist-5567b8dd74-d6m4c    1/1     Running   0          15s
+pod/shortlist-5567b8dd74-hvqlx    1/1     Running   0          3m15s
+pod/shortlist-5567b8dd74-tmhzw    1/1     Running   0          3m15s
+pod/shortlist-5567b8dd74-vfmlg    1/1     Running   0          15s
+pod/shortlist-5567b8dd74-vvd6g    1/1     Running   0          15s

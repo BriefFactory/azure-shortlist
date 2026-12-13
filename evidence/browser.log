@@ -1,0 +1,5 @@
+Passed add, move, reload, mobile width, delete, and empty state
+Preserved three unreadable or malformed records
+Preserved newer entries after a stale tab tried to write
+Handled a failed release request and a storage write error
+Passed all nine walkthrough controls

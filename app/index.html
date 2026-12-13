@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Shortlist | Applications</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px system-ui;
+      background: #f5f5ef;
+      color: #142f2b;
+      margin: 0;
+    }
+    header {
+      background: #103c34;
+      color: white;
+      padding: 22px 6%;
+      font-size: 21px;
+      letter-spacing: -0.5px;
+      font-weight: 700;
+    }
+    header span {
+      color: #ccfa84;
+    }
+    main {
+      width: min(92%, 1110px);
+      margin: 48px auto;
+    }
+    h1 {
+      font: normal clamp(40px, 6vw, 68px) Georgia;
+      letter-spacing: -2px;
+      margin: 0;
+    }
+    p,
+    small {
+      color: #546961;
+    }
+    form,
+    section {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    form {
+      margin: 32px 0;
+      grid-template-columns: 2fr 2fr 1fr;
+    }
+    input,
+    button,
+    select {
+      font: inherit;
+      border: 1px solid #c8d2cc;
+      border-radius: 9px;
+      padding: 13px;
+      background: white;
+      color: inherit;
+      min-width: 0;
+    }
+    button {
+      background: #154e42;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #286956;
+    }
+    article {
+      background: #e4ebe6;
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 260px;
+    }
+    article:nth-child(2) {
+      background: #dee9f5;
+    }
+    article:last-child {
+      background: #f2e8d5;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 4px 2px 18px;
+    }
+    b {
+      float: right;
+    }
+    div {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    strong,
+    small {
+      display: block;
+      margin-bottom: 8px;
+    }
+    select {
+      font-size: 14px;
+      padding: 7px;
+      margin-top: 10px;
+    }
+    footer {
+      margin-top: 24px;
+      font-size: 14px;
+    }
+    footer button {
+      padding: 6px 10px;
+      background: transparent;
+      color: #154e42;
+    }
+    footer button:hover {
+      color: white;
+    }
+    @media (max-width: 740px) {
+      form,
+      section {
+        grid-template-columns: 1fr;
+      }
+      article {
+        min-height: auto;
+      }
+    }
+  </style>
+  <header><span>◩</span> Shortlist</header>
+  <main>
+    <h1>Job applications</h1>
+    <p>
+      Your applications stay in this browser. Clearing site data removes them.
+    </p>
+    <form id="entry">
+      <input
+        name="company"
+        aria-label="Company"
+        placeholder="Company"
+        required
+        maxlength="80"
+        pattern=".*\S.*"
+      /><input
+        name="role"
+        placeholder="Job title"
+        aria-label="Job title"
+        required
+        maxlength="100"
+        pattern=".*\S.*"
+      /><button>+ Add application</button>
+    </form>
+    <section id="board"></section>
+    <footer>
+      <button id="clear">Remove samples</button> <span id="info"></span>
+    </footer>
+  </main>
+  <script>
+    const stages = ["Applied", "Interview", "Offer"],
+      key = "shortlist-v1",
+      board = document.querySelector("#board");
+    const notice = document.querySelector("main p");
+    notice.setAttribute("role", "status");
+    let canSave = true;
+    let lastRead = null;
+    function loadSaved() {
+      try {
+        lastRead = localStorage.getItem(key);
+        if (lastRead === null) return null;
+        const rows = JSON.parse(lastRead);
+        if (
+          !Array.isArray(rows) ||
+          !rows.every(
+            (row) =>
+              row &&
+              typeof row.company === "string" &&
+              typeof row.role === "string" &&
+              Number.isInteger(row.stage) &&
+              row.stage >= 0 &&
+              row.stage < stages.length &&
+              (row.sample === undefined || typeof row.sample === "boolean"),
+          )
+        ) {
+          throw new Error("Invalid application list");
+        }
+        return rows;
+      } catch {
+        canSave = false;
+        notice.textContent =
+          "Could not read your applications. Saved data is untouched. Check browser storage before reloading. New changes will only last in this tab.";
+        return [];
+      }
+    }
+    let jobs =
+      loadSaved() ??
+      [
+        ["Cedar Labs", "Cloud Engineer", 0],
+        ["Northline", "DevOps Associate", 0],
+        ["Harbor Data", "Platform Engineer", 1],
+        ["Orbit Works", "Cloud Support", 2],
+      ].map(([company, role, stage]) => ({
+        company,
+        role,
+        stage,
+        sample: true,
+      }));
+    function add(parent, tag, text) {
+      let el = document.createElement(tag);
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    function saveAndRender() {
+      if (canSave) {
+        try {
+          if (localStorage.getItem(key) !== lastRead) {
+            canSave = false;
+            notice.textContent =
+              "Another tab changed your applications. Copy any new entries before reloading. This tab has stopped saving.";
+          } else {
+            const next = JSON.stringify(jobs);
+            localStorage.setItem(key, next);
+            lastRead = next;
+          }
+        } catch {
+          canSave = false;
+          notice.textContent =
+            "Could not save changes. Keep this tab open and copy your entries before leaving.";
+        }
+      }
+      render();
+    }
+    function render() {
+      board.replaceChildren();
+      stages.forEach((stage, i) => {
+        const col = add(board, "article", ""),
+          list = jobs.filter((j) => j.stage === i);
+        add(add(col, "h2", stage), "b", list.length);
+        if (!list.length)
+          add(
+            col,
+            "small",
+            [
+              "Add an application above.",
+              "Move a job here when you get an interview.",
+              "Choose Offer when an employer makes one.",
+            ][i],
+          );
+        list.forEach((j) => {
+          let box = add(col, "div", "");
+          add(box, "strong", j.role);
+          add(box, "small", j.company + (j.sample ? " (sample)" : ""));
+          let menu = add(box, "select", "");
+          menu.setAttribute(
+            "aria-label",
+            "Status for " + j.role + " at " + j.company,
+          );
+          [...stages, "Delete"].forEach((s) => add(menu, "option", s));
+          menu.selectedIndex = i;
+          menu.onchange = () => {
+            if (menu.selectedIndex === 3) {
+              if (confirm("Delete this application?"))
+                jobs = jobs.filter((x) => x !== j);
+            } else j.stage = menu.selectedIndex;
+            saveAndRender();
+          };
+        });
+      });
+      document.querySelector("#clear").hidden = !jobs.some((j) => j.sample);
+    }
+    document.querySelector("#entry").onsubmit = (e) => {
+      e.preventDefault();
+      jobs.unshift({ ...Object.fromEntries(new FormData(e.target)), stage: 0 });
+      e.target.reset();
+      saveAndRender();
+    };
+    document.querySelector("#clear").onclick = () => {
+      jobs = jobs.filter((j) => !j.sample);
+      saveAndRender();
+    };
+    render();
+    if (location.protocol !== "file:")
+      fetch("/version")
+        .then((r) => {
+          if (!r.ok) throw new Error("Unavailable");
+          return r.json();
+        })
+        .then(
+          (v) =>
+            (document.querySelector("#info").textContent =
+              " Release " + v.version),
+        )
+        .catch(() => {
+          document.querySelector("#info").textContent =
+            "Release number unavailable.";
+        });
+  </script>
+</html>

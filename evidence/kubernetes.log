@@ -1,0 +1,38 @@
+NAME                         READY   STATUS    RESTARTS   AGE
+grafana-5d645475cf-296vh     1/1     Running   0          21m
+prometheus-c8cd6d7dc-zrwgv   1/1     Running   0          21m
+shortlist-689fffd77d-47ms7   1/1     Running   0          21m
+shortlist-689fffd77d-fh2gk   1/1     Running   0          21m
+shortlist-689fffd77d-psf8d   1/1     Running   0          20m
+Traffic distribution {'shortlist-689fffd77d-fh2gk': 92, 'shortlist-689fffd77d-47ms7': 107, 'shortlist-689fffd77d-psf8d': 101}
+pod "shortlist-689fffd77d-psf8d" deleted from joblab namespace
+deployment "shortlist" successfully rolled out
+NAME                         READY   STATUS        RESTARTS   AGE
+grafana-5d645475cf-296vh     1/1     Running       0          22m
+prometheus-c8cd6d7dc-zrwgv   1/1     Running       0          22m
+shortlist-689fffd77d-47ms7   1/1     Running       0          22m
+shortlist-689fffd77d-7gt8g   1/1     Running       0          5s
+shortlist-689fffd77d-fh2gk   1/1     Running       0          22m
+shortlist-689fffd77d-psf8d   1/1     Terminating   0          20m
+deployment.apps/shortlist scaled
+{"status":"success","data":{"alerts":[{"labels":{"alertname":"ShortlistDegraded"},"annotations":{},"state":"firing","activeAt":"2026-12-13T19:30:44.112159049Z","value":"2e+00"}]}}
+deployment.apps/shortlist scaled
+Waiting for deployment "shortlist" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "shortlist" rollout to finish: 2 of 3 updated replicas are available...
+Waiting for deployment "shortlist" rollout to finish: 2 of 3 updated replicas are available...
+deployment "shortlist" successfully rolled out
+Error: UPGRADE FAILED: release shortlist failed, and has been rolled back due to atomic being set: context deadline exceeded
+REVISION	UPDATED                 	STATUS    	CHART       	APP VERSION	DESCRIPTION                                          
+1       	Sun Dec 13 14:08:30 2026	superseded	joblab-0.1.0	           	Install complete                                     
+2       	Sun Dec 13 14:09:48 2026	failed    	joblab-0.1.0	           	Upgrade "shortlist" failed: context deadline exceeded
+3       	Sun Dec 13 14:10:23 2026	superseded	joblab-0.1.0	           	Rollback to 1                                        
+4       	Sun Dec 13 14:31:07 2026	failed    	joblab-0.1.0	           	Upgrade "shortlist" failed: context deadline exceeded
+5       	Sun Dec 13 14:31:43 2026	deployed  	joblab-0.1.0	           	Rollback to 3                                        
+NAME                         READY   STATUS        RESTARTS   AGE
+grafana-5d645475cf-296vh     1/1     Running       0          23m
+prometheus-c8cd6d7dc-zrwgv   1/1     Running       0          23m
+shortlist-689fffd77d-47ms7   1/1     Running       0          23m
+shortlist-689fffd77d-9rfpk   1/1     Running       0          42s
+shortlist-689fffd77d-fh2gk   1/1     Running       0          23m
+shortlist-945f9458c-8ht8w    0/1     Terminating   0          38s
+200
